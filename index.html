@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#a84f8d">
+  <title>Qual é o palpite? | Chá Revelação</title>
+  <style>
+    :root {
+      --rosa: #f5a9c5;
+      --rosa-forte: #dc6195;
+      --azul: #a9d4f2;
+      --azul-forte: #4b9bd3;
+      --tinta: #3c3150;
+      --branco: #fffdfb;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      color: var(--tinta);
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+      background: linear-gradient(90deg, var(--rosa) 0 50%, var(--azul) 50% 100%);
+      overflow-x: hidden;
+    }
+    body::before, body::after {
+      content: "";
+      position: fixed;
+      z-index: 0;
+      width: 280px;
+      height: 280px;
+      border-radius: 50%;
+      filter: blur(1px);
+      opacity: .35;
+      pointer-events: none;
+    }
+    body::before { background: #fff; top: -135px; left: -100px; }
+    body::after { background: #fff; bottom: -170px; right: -85px; }
+
+    .confete { position: fixed; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
+    .confete i {
+      position: absolute; width: 10px; height: 18px; border-radius: 4px;
+      opacity: .8; transform: rotate(20deg); animation: flutuar 5s ease-in-out infinite;
+    }
+    .confete i:nth-child(1) { left: 7%; top: 13%; background: #fff4ac; }
+    .confete i:nth-child(2) { left: 18%; top: 73%; background: #e06195; animation-delay: -2s; }
+    .confete i:nth-child(3) { left: 30%; top: 8%; background: #fff; animation-delay: -1s; }
+    .confete i:nth-child(4) { left: 67%; top: 12%; background: #fff4ac; animation-delay: -4s; }
+    .confete i:nth-child(5) { left: 82%; top: 70%; background: #4b9bd3; animation-delay: -1.5s; }
+    .confete i:nth-child(6) { left: 94%; top: 27%; background: #fff; animation-delay: -3s; }
+    @keyframes flutuar { 50% { transform: translateY(-18px) rotate(-22deg); } }
+
+    main { position: relative; z-index: 2; width: min(960px, calc(100% - 32px)); margin: 0 auto; padding: 42px 0; }
+    .hero { text-align: center; text-shadow: 0 2px 0 rgba(255,255,255,.48); }
+    .hero .chapeu { margin: 0; font-size: clamp(.78rem, 2vw, 1rem); font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+    h1 { margin: 7px 0 4px; font-family: Georgia, serif; font-size: clamp(2.55rem, 8vw, 5.4rem); letter-spacing: -.06em; line-height: .95; }
+    .hero p { margin: 14px auto 30px; font-size: clamp(1rem, 2.5vw, 1.22rem); font-weight: 600; max-width: 520px; }
+    .destaque-rosa { color: #bb356f; } .destaque-azul { color: #247db9; }
+
+    .cartao {
+      width: min(610px, 100%); margin: 0 auto; padding: clamp(24px, 5vw, 42px);
+      background: rgba(255,253,251,.9); border: 2px solid rgba(255,255,255,.85);
+      border-radius: 30px; box-shadow: 0 18px 45px rgba(74,57,83,.22); backdrop-filter: blur(8px);
+    }
+    .cartao h2 { margin: 0 0 7px; text-align: center; font-family: Georgia, serif; font-size: 1.9rem; }
+    .cartao > p { margin: 0 0 24px; text-align: center; color: #695d75; }
+    label { display: block; margin: 0 0 8px; font-weight: 800; font-size: .93rem; }
+    input {
+      width: 100%; padding: 14px 16px; border: 2px solid #eadde8; border-radius: 14px;
+      color: var(--tinta); font: inherit; outline: none; transition: border .2s, box-shadow .2s;
+    }
+    input:focus { border-color: var(--rosa-forte); box-shadow: 0 0 0 4px rgba(220,97,149,.14); }
+    .escolhas { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 19px 0; }
+    .escolha input { position: absolute; opacity: 0; }
+    .escolha span {
+      display: block; padding: 17px 10px; border: 2px solid transparent; border-radius: 16px;
+      text-align: center; cursor: pointer; font-size: 1.12rem; font-weight: 900; transition: transform .18s, box-shadow .18s;
+    }
+    .escolha span:hover { transform: translateY(-2px); }
+    .rosa span { color: #a92e64; background: #ffe1ed; } .azul span { color: #2679b3; background: #def2ff; }
+    .rosa input:checked + span { border-color: #d73e7e; box-shadow: 0 5px 0 #d73e7e; }
+    .azul input:checked + span { border-color: #348cc6; box-shadow: 0 5px 0 #348cc6; }
+    button { width: 100%; border: 0; border-radius: 14px; padding: 16px; color: white; cursor: pointer; font: inherit; font-weight: 900; font-size: 1rem; transition: transform .18s, filter .18s; }
+    button:hover { transform: translateY(-2px); filter: brightness(1.04); } button:active { transform: translateY(1px); }
+    #enviar { background: linear-gradient(100deg, #df5f95, #5d9fd0); box-shadow: 0 6px 0 #806486; }
+    .mensagem { min-height: 24px; margin: 16px 0 0; text-align: center; font-weight: 800; color: #7d3e69; }
+    .mensagem.erro { color: #b3294f; }
+
+    .acoes { display: flex; justify-content: center; margin: 25px auto 0; }
+    #verResultados { width: auto; padding: 13px 22px; color: var(--tinta); background: rgba(255,255,255,.72); border: 2px solid rgba(255,255,255,.9); box-shadow: 0 5px 0 rgba(65,48,76,.14); }
+    .resultados { display: none; width: min(610px, 100%); margin: 28px auto 0; padding: 25px; background: rgba(255,253,251,.9); border-radius: 25px; box-shadow: 0 18px 45px rgba(74,57,83,.18); }
+    .resultados.visivel { display: block; animation: surgir .35s ease-out; }
+    @keyframes surgir { from { opacity: 0; transform: translateY(12px); } }
+    .resultados h2 { margin: 0 0 19px; text-align: center; font-family: Georgia, serif; }
+    .painel-grafico { display: flex; align-items: center; justify-content: center; gap: 30px; flex-wrap: wrap; }
+    .pizza { width: 178px; aspect-ratio: 1; border-radius: 50%; background: conic-gradient(#e46d9f 0 50%, #62a9db 50% 100%); box-shadow: inset 0 0 0 10px #fffdfb, 0 8px 20px rgba(67,54,76,.16); transition: background .45s ease; }
+    .legenda { min-width: 170px; }
+    .item-legenda { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 10px 0; border-bottom: 1px dashed #e8dce6; font-weight: 800; }
+    .bolinha { width: 13px; height: 13px; display: inline-block; margin-right: 8px; border-radius: 50%; vertical-align: -1px; } .bolinha.rosa { background:#e46d9f; } .bolinha.azul { background:#62a9db; }
+    .total { margin: 20px 0 0; text-align: center; color: #71667c; font-size: .94rem; }
+    .lista-titulo { margin: 28px 0 10px; font-family: Georgia, serif; font-size: 1.24rem; text-align: center; }
+    .lista-palpites { max-height: 250px; margin: 0; padding: 0; overflow: auto; list-style: none; border: 1px solid #eadde8; border-radius: 14px; background: #fff; }
+    .lista-palpites li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-bottom: 1px solid #f0e8ef; }
+    .lista-palpites li:last-child { border-bottom: 0; }
+    .nome-convidado { overflow: hidden; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
+    .palpite-convidado { flex: 0 0 auto; padding: 5px 9px; border-radius: 999px; font-size: .83rem; font-weight: 900; }
+    .palpite-menina { color: #a92e64; background: #ffe1ed; } .palpite-menino { color: #2679b3; background: #def2ff; }
+    .sem-palpites { justify-content: center !important; color: #71667c; font-style: italic; }
+    .rodape { margin-top: 30px; text-align: center; font-size: .9rem; font-weight: 700; }
+    @media (max-width: 600px) {
+      main { width: min(100% - 20px, 960px); padding: 27px 0 32px; }
+      .hero p { margin-bottom: 23px; }
+      .cartao, .resultados { padding: 22px 17px; border-radius: 22px; }
+      .painel-grafico { gap: 20px; }
+      .pizza { width: min(155px, 52vw); }
+      .legenda { width: min(100%, 250px); min-width: 0; }
+      .lista-palpites { max-height: 220px; }
+      .lista-palpites li { padding: 11px 12px; }
+      #verResultados { width: 100%; }
+    }
+    @media (max-width: 380px) {
+      h1 { font-size: 2.3rem; }
+      .escolhas { gap: 8px; }
+      .escolha span { padding: 14px 4px; font-size: .96rem; }
+      #enviar { padding-inline: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="confete" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <main>
+    <header class="hero">
+      <p class="chapeu">Chá revelação</p>
+      <h1><span class="destaque-rosa">Menino</span> ou <span class="destaque-azul">Menina</span>?</h1>
+      <p>Deixe seu palpite antes da grande surpresa! Quem vai acertar?</p>
+    </header>
+
+    <section class="cartao" aria-labelledby="titulo-formulario">
+      <h2 id="titulo-formulario">Qual é o seu palpite?</h2>
+      <form id="formPalpite" novalidate>
+        <label for="nome">Seu nome</label>
+        <input id="nome" name="nome" type="text" maxlength="60" placeholder="Como podemos te chamar?" autocomplete="name">
+        <fieldset style="border:0;padding:0;margin:19px 0 0">
+          <legend style="font-weight:800;font-size:.93rem;margin-bottom:8px">Eu acho que será...</legend>
+          <div class="escolhas">
+            <label class="escolha rosa"><input type="radio" name="palpite" value="Menina"><span>🌸 Menina</span></label>
+            <label class="escolha azul"><input type="radio" name="palpite" value="Menino"><span>🩵 Menino</span></label>
+          </div>
+        </fieldset>
+        <button id="enviar" type="submit">Enviar meu palpite ✨</button>
+      </form>
+      <br/>
+      <p id="mensagem" class="mensagem" role="status" aria-live="polite"></p>
+    </section>
+
+    <div class="acoes"><button id="verResultados" type="button" aria-expanded="false" aria-controls="resultados">Ver gráfico de palpites 📊</button></div>
+    <section id="resultados" class="resultados" aria-labelledby="titulo-resultados">
+      <h2 id="titulo-resultados">A torcida está dividida!</h2>
+      <div class="painel-grafico">
+        <div id="pizza" class="pizza" role="img" aria-label="Gráfico de pizza dos palpites"></div>
+        <div class="legenda">
+          <div class="item-legenda"><span><i class="bolinha rosa"></i>Menina</span><strong id="qtdMenina">0</strong></div>
+          <div class="item-legenda"><span><i class="bolinha azul"></i>Menino</span><strong id="qtdMenino">0</strong></div>
+        </div>
+      </div>
+      <p id="total" class="total">Ainda não há palpites. Seja o primeiro!</p>
+      <h3 class="lista-titulo">Palpites dos convidados</h3>
+      <ul id="listaPalpites" class="lista-palpites" aria-live="polite"></ul>
+    </section>
+    <footer class="rodape">Feito com carinho para este momento especial ✨</footer>
+  </main>
+  <script>
+    const CHAVE = 'cha-revelacao-palpites';
+    const form = document.querySelector('#formPalpite');
+    const mensagem = document.querySelector('#mensagem');
+    const campoNome = document.querySelector('#nome');
+    const resultados = document.querySelector('#resultados');
+    const botaoResultados = document.querySelector('#verResultados');
+
+    function obterPalpites() {
+      try { return JSON.parse(localStorage.getItem(CHAVE)) || []; }
+      catch { return []; }
+    }
+    function salvarPalpites(palpites) { localStorage.setItem(CHAVE, JSON.stringify(palpites)); }
+    function atualizarGrafico() {
+      const palpites = obterPalpites();
+      const meninas = palpites.filter(p => p.palpite === 'Menina').length;
+      const meninos = palpites.filter(p => p.palpite === 'Menino').length;
+      const total = meninas + meninos;
+      const porcentagemMenina = total ? (meninas / total) * 100 : 50;
+      document.querySelector('#qtdMenina').textContent = meninas;
+      document.querySelector('#qtdMenino').textContent = meninos;
+      document.querySelector('#pizza').style.background = `conic-gradient(#e46d9f 0 ${porcentagemMenina}%, #62a9db ${porcentagemMenina}% 100%)`;
+      document.querySelector('#pizza').setAttribute('aria-label', `Gráfico: ${meninas} palpites para Menina e ${meninos} para Menino`);
+      document.querySelector('#total').textContent = total ? `${total} ${total === 1 ? 'palpite registrado' : 'palpites registrados'} até agora` : 'Ainda não há palpites. Seja o primeiro!';
+      const lista = document.querySelector('#listaPalpites');
+      lista.replaceChildren();
+      if (!palpites.length) {
+        const item = document.createElement('li');
+        item.className = 'sem-palpites';
+        item.textContent = 'Os palpites aparecerão aqui.';
+        lista.append(item);
+        return;
+      }
+      const ordemDosPalpites = { Menina: 0, Menino: 1 };
+      const palpitesOrdenados = [...palpites].sort((a, b) => ordemDosPalpites[a.palpite] - ordemDosPalpites[b.palpite]);
+      palpitesOrdenados.forEach(({ nome, palpite }) => {
+        const item = document.createElement('li');
+        const nomeConvidado = document.createElement('span');
+        const palpiteConvidado = document.createElement('span');
+        nomeConvidado.className = 'nome-convidado';
+        palpiteConvidado.className = `palpite-convidado ${palpite === 'Menina' ? 'palpite-menina' : 'palpite-menino'}`;
+        nomeConvidado.textContent = nome;
+        palpiteConvidado.textContent = palpite;
+        item.append(nomeConvidado, palpiteConvidado);
+        lista.append(item);
+      });
+    }
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      const dados = new FormData(form);
+      const nome = dados.get('nome').trim();
+      const palpite = dados.get('palpite');
+      mensagem.classList.remove('erro');
+      if (!nome && !palpite) {
+        mensagem.textContent = 'Por favor, informe seu nome e escolha um palpite.';
+        mensagem.classList.add('erro');
+        campoNome.focus();
+        return;
+      }
+      if (!nome) {
+        mensagem.textContent = 'Por favor, informe seu nome para registrar o palpite.';
+        mensagem.classList.add('erro');
+        campoNome.focus();
+        return;
+      }
+      if (!palpite) {
+        mensagem.textContent = 'Por favor, escolha: Menina ou Menino.';
+        mensagem.classList.add('erro');
+        return;
+      }
+      const palpites = obterPalpites();
+      palpites.push({ nome, palpite, em: new Date().toISOString() });
+      salvarPalpites(palpites);
+      mensagem.textContent = `Palpite de ${nome} registrado! Boa sorte! 🎉`;
+      form.reset();
+      atualizarGrafico();
+    });
+    botaoResultados.addEventListener('click', () => {
+      const aberto = resultados.classList.toggle('visivel');
+      botaoResultados.setAttribute('aria-expanded', aberto);
+      botaoResultados.textContent = aberto ? 'Ocultar resultados' : 'Ver gráfico de palpites 📊';
+      if (aberto) atualizarGrafico();
+    });
+    atualizarGrafico();
+  </script>
+</body>
+</html>
